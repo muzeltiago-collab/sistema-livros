@@ -3,235 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sistema de Venda de Livros</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Sistema de Venda e Estoque de Livros</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    :root {
-      --primary: #00C9A7;
-      --primary-dark: #00A88C;
-      --primary-light: #e6faf6;
-      --bg: #f7f8fa;
-      --card: #ffffff;
-      --text: #1a1a2e;
-      --text-muted: #6b7280;
-      --border: #e5e7eb;
-      --success: #00C9A7;
-      --danger: #ef4444;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .container { max-width: 900px; margin: 0 auto; padding: 12px; }
-    header {
-      background: white;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    header h1 { font-size: 1.1rem; font-weight: 700; color: var(--text); }
-    .user-info { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-    nav {
-      display: flex;
-      gap: 4px;
-      margin: 12px 0;
-      background: white;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    button {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-    button:hover { background: var(--primary-dark); }
-    button:active { transform: scale(0.97); }
-    button.secondary { background: #f3f4f6; color: var(--text); }
-    button.secondary:hover { background: #e5e7eb; }
-    button.danger { background: var(--danger); }
-    button:disabled { opacity: 0.4; }
-    .nav-btn { flex: 1; background: transparent; color: var(--text-muted); }
-    .nav-btn:hover, .nav-btn.active { background: var(--primary-light); color: var(--primary-dark); }
-    .section {
-      display: none;
-      background: white;
-      padding: 16px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+    .container { max-width: 900px; margin: 0 auto; padding: 15px; }
+    header { background: #1a73e8; color: white; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 100; }
+    header h1 { font-size: 1.4rem; }
+    .user-info { font-size: 0.9rem; margin-top: 5px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; justify-content: center; }
+    button, .btn { background: #1a73e8; color: white; border: none; padding: 12px 16px; border-radius: 8px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+    button.secondary { background: #5f6368; }
+    button.danger { background: #d93025; }
+    button:disabled { opacity: 0.5; }
+    .section { display: none; background: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .section.active { display: block; }
-    .section h2 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      margin: 4px 0;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fafafa;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: white;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { font-weight: 600; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
-    .cart-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .total { font-size: 1.3rem; font-weight: 800; margin: 16px 0; color: var(--primary-dark); }
-    #reader { width: 100%; max-width: 320px; margin: 12px auto; border-radius: 10px; overflow: hidden; }
-    .login-box {
-      max-width: 360px;
-      margin: 80px auto;
-      background: white;
-      padding: 32px 24px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-    .login-box h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; color: var(--primary-dark); }
-    .login-box p.sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; }
-    .alert { padding: 12px; margin: 10px 0; border-radius: 8px; background: var(--primary-light); color: var(--primary-dark); font-weight: 500; }
-    .error { background: #fef2f2; color: #b91c1c; }
-    .low-stock { color: var(--danger); font-weight: 700; }
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-    .product-card {
-      background: #fafafa;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .product-card:hover { border-color: var(--primary); background: var(--primary-light); }
-    .product-card .title { font-size: 0.8rem; font-weight: 600; margin: 6px 0 4px; line-height: 1.3; }
-    .product-card .price { color: var(--primary-dark); font-weight: 700; font-size: 0.9rem; }
-    .product-card .stock { font-size: 0.7rem; color: var(--text-muted); }
+    input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .total { font-size: 1.3rem; font-weight: bold; margin: 15px 0; }
+    #reader { width: 100%; max-width: 400px; margin: 10px auto; }
+    .login-box { max-width: 400px; margin: 50px auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .alert { padding: 10px; margin: 10px 0; border-radius: 6px; background: #e8f5e9; color: #2e7d32; }
+    .error { background: #ffebee; color: #c62828; }
+    .low-stock { color: #d93025; font-weight: bold; }
     @media (max-width: 600px) {
-      nav { overflow-x: auto; }
-      .nav-btn { min-width: 70px; font-size: 0.75rem; padding: 8px 6px; }
-      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      nav { flex-direction: column; }
+      button { width: 100%; }
+      table { font-size: 0.8rem; }
+      th, td { padding: 6px; }
     }
   </style>
 </head>
 <body>
   <div id="loginScreen">
     <div class="login-box">
-      <h2>Livros</h2>
-      <p class="sub">Sistema de vendas e estoque</p>
+      <h2>Login - Sistema de Livros</h2>
       <input id="username" placeholder="Usuário" autocomplete="username">
       <input id="password" type="password" placeholder="Senha" autocomplete="current-password">
-      <button onclick="login()" style="width:100%; margin-top:12px; padding:14px;">Entrar</button>
-      <p style="margin-top:16px; font-size:0.75rem; color:#9ca3af;">admin / admin · vendedor / 123</p>
+      <button onclick="login()" style="width:100%; margin-top:10px;">Entrar</button>
+      <p style="margin-top:15px; font-size:0.85rem; color:#666;">Usuários de teste:<br>admin / admin<br>vendedor / 123</p>
     </div>
   </div>
 
   <div id="app" style="display:none;">
     <header>
-      <h1>Livros</h1>
-      <div class="user-info">
-        <span id="currentUser"></span>
-        <button onclick="logout()" class="secondary" style="padding:6px 12px; font-size:0.75rem;">Sair</button>
-      </div>
+      <h1>📚 Sistema de Livros</h1>
+      <div class="user-info">Logado como: <strong id="currentUser"></strong> <button onclick="logout()" class="secondary" style="margin-left:10px; padding:6px 12px;">Sair</button></div>
     </header>
     <div class="container">
       <nav>
-        <button class="nav-btn" onclick="showSection('vendas')">🛒 Vendas</button>
-        <button class="nav-btn" onclick="showSection('estoque')">📦 Estoque</button>
-        <button class="nav-btn" onclick="showSection('entrada')">📄 XML</button>
-        <button class="nav-btn" onclick="showSection('relatorio')">📊 Relatório</button>
-        <button class="nav-btn" id="btnUsuarios" onclick="showSection('usuarios')" style="display:none;">👥 Usuários</button>
+        <button onclick="showSection('vendas')">🛒 Vendas</button>
+        <button onclick="showSection('estoque')">📦 Estoque</button>
+        <button onclick="showSection('entrada')">📄 Entrada XML</button>
+        <button onclick="showSection('relatorio')">📊 Relatório</button>
+        <button id="btnUsuarios" onclick="showSection('usuarios')" style="display:none;">👥 Usuários</button>
       </nav>
 
       <div id="vendas" class="section active">
-        <h2>Vender</h2>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <input id="barcodeInput" placeholder="Buscar por nome ou código" style="flex:1;">
-          <button onclick="addByBarcode()">+</button>
+        <h2>Venda por Código de Barras</h2>
+        <div style="display:flex; gap:8px; margin:10px 0;">
+          <input id="barcodeInput" placeholder="Digite ou escaneie o ISBN/código" style="flex:1;">
+          <button onclick="addByBarcode()">Adicionar</button>
         </div>
-        <button onclick="startScanner()" class="secondary" style="width:100%; margin-bottom:12px;">📷 Escanear código</button>
+        <button onclick="startScanner()" class="secondary">📷 Escanear com Câmera</button>
         <div id="reader" style="display:none;"></div>
-        <button id="stopScan" onclick="stopScanner()" class="danger" style="display:none; width:100%; margin-bottom:12px;">Parar</button>
-        <div id="productGrid" class="product-grid"></div>
-        <div id="cart" style="margin-top:16px;"></div>
-        <div class="total" id="cartTotal">R$ 0,00</div>
-        <button onclick="finalizarVenda()" id="btnFinalizar" disabled style="width:100%; padding:14px;">Finalizar venda</button>
+        <button id="stopScan" onclick="stopScanner()" class="danger" style="display:none; margin:10px 0;">Parar Câmera</button>
+        <div id="cart"></div>
+        <div class="total" id="cartTotal">Total: R$ 0,00</div>
+        <button onclick="finalizarVenda()" id="btnFinalizar" disabled style="width:100%;">Finalizar Venda</button>
         <div id="vendaMsg"></div>
       </div>
 
       <div id="estoque" class="section">
-        <h2>Estoque</h2>
+        <h2>Controle de Estoque</h2>
         <div id="lowStockAlert"></div>
-        <button onclick="document.getElementById('addBookForm').style.display='block'" style="margin-bottom:12px;">+ Novo Livro</button>
-        <div id="addBookForm" style="display:none; background:#f8f9fa; padding:14px; border-radius:10px; margin-bottom:12px;">
-          <input id="newIsbn" placeholder="ISBN / Código *">
+        <button onclick="showAddBook()">+ Novo Livro</button>
+        <div id="addBookForm" style="display:none; margin-top:15px; padding:15px; background:#f9f9f9; border-radius:8px;">
+          <input id="newIsbn" placeholder="ISBN / Código de Barras *">
           <input id="newTitle" placeholder="Título *">
           <input id="newAuthor" placeholder="Autor">
           <input id="newPrice" type="number" step="0.01" placeholder="Preço (R$) *">
-          <input id="newStock" type="number" placeholder="Quantidade">
-          <button onclick="saveNewBook()" style="width:100%;">Salvar</button>
-          <button onclick="document.getElementById('addBookForm').style.display='none'" class="secondary" style="width:100%; margin-top:6px;">Cancelar</button>
+          <input id="newStock" type="number" placeholder="Quantidade inicial">
+          <button onclick="saveNewBook()">Salvar Livro</button>
+          <button onclick="document.getElementById('addBookForm').style.display='none'" class="secondary">Cancelar</button>
         </div>
         <div id="stockList"></div>
       </div>
 
       <div id="entrada" class="section">
-        <h2>Entrada por XML (NF-e)</h2>
-        <p style="font-size:0.9rem; color:#666; margin-bottom:12px;">Envie o XML da nota fiscal para dar entrada automática no estoque.</p>
+        <h2>Entrada de Estoque via XML da NF-e</h2>
+        <p style="margin:10px 0; font-size:0.9rem;">Faça upload do arquivo XML da Nota Fiscal Eletrônica.</p>
         <input type="file" id="xmlFile" accept=".xml">
-        <button onclick="processXml()" style="width:100%; margin-top:8px;">Processar XML</button>
+        <button onclick="uploadXml()" style="width:100%; margin-top:10px;">Processar XML</button>
         <div id="xmlMsg"></div>
       </div>
 
       <div id="relatorio" class="section">
         <h2>Relatório de Vendas</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <input type="date" id="reportStart" style="flex:1; min-width:130px;">
-          <input type="date" id="reportEnd" style="flex:1; min-width:130px;">
-          <button onclick="renderReport()">Filtrar</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:15px;">
+          <input type="date" id="reportStart" style="flex:1; min-width:140px;">
+          <input type="date" id="reportEnd" style="flex:1; min-width:140px;">
+          <button onclick="renderReport()" style="flex:0;">Filtrar</button>
+          <button onclick="clearReportFilter()" class="secondary">Limpar</button>
         </div>
         <div id="salesReport"></div>
       </div>
 
       <div id="usuarios" class="section">
-        <h2>Usuários</h2>
-        <button onclick="document.getElementById('addUserForm').style.display='block'" style="margin-bottom:12px;">+ Novo Usuário</button>
-        <div id="addUserForm" style="display:none; background:#f8f9fa; padding:14px; border-radius:10px; margin-bottom:12px;">
+        <h2>Gerenciar Usuários</h2>
+        <button onclick="showAddUser()">+ Novo Usuário</button>
+        <div id="addUserForm" style="display:none; margin-top:15px; padding:15px; background:#f9f9f9; border-radius:8px;">
           <input id="newUsername" placeholder="Usuário *">
           <input id="newUserPassword" type="password" placeholder="Senha *">
           <select id="newUserRole">
             <option value="seller">Vendedor</option>
             <option value="admin">Administrador</option>
           </select>
-          <button onclick="saveNewUser()" style="width:100%;">Salvar</button>
-          <button onclick="document.getElementById('addUserForm').style.display='none'" class="secondary" style="width:100%; margin-top:6px;">Cancelar</button>
+          <button onclick="saveNewUser()">Salvar Usuário</button>
+          <button onclick="document.getElementById('addUserForm').style.display='none'" class="secondary">Cancelar</button>
         </div>
         <div id="usersList"></div>
       </div>
@@ -239,61 +131,58 @@
   </div>
 
   <script>
-    const USERS_KEY = 'livros_users';
-    const BOOKS_KEY = 'livros_books';
-    const SALES_KEY = 'livros_sales';
-    const CART_KEY = 'livros_cart';
-
-    let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-    let books = JSON.parse(localStorage.getItem(BOOKS_KEY) || '[]');
-    let sales = JSON.parse(localStorage.getItem(SALES_KEY) || '[]');
-    let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    const API = '';
     let currentUser = null;
+    let books = [];
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
     let html5QrCode = null;
 
-    if (users.length === 0) {
-      users = [
-        { id: 1, username: 'admin', password: 'admin', role: 'admin' },
-        { id: 2, username: 'vendedor', password: '123', role: 'seller' }
-      ];
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-    if (books.length === 0) {
-      books = [
-        { isbn: '9788535902778', title: 'O Pequeno Príncipe', author: 'Antoine de Saint-Exupéry', price: 29.90, stock: 15, cover: 'https://covers.openlibrary.org/b/isbn/9788535902778-M.jpg' },
-        { isbn: '9788535914849', title: 'Dom Casmurro', author: 'Machado de Assis', price: 34.90, stock: 8, cover: 'https://covers.openlibrary.org/b/isbn/9788535914849-M.jpg' },
-        { isbn: '9788571648465', title: 'Harry Potter e a Pedra Filosofal', author: 'J.K. Rowling', price: 49.90, stock: 22, cover: 'https://covers.openlibrary.org/b/isbn/9788571648465-M.jpg' }
-      ];
-      localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+    function saveCart() {
+      localStorage.setItem('cart', JSON.stringify(cart));
     }
 
-    function save() {
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
-      localStorage.setItem(SALES_KEY, JSON.stringify(sales));
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    async function api(path, options = {}) {
+      const res = await fetch(API + path, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        ...options
+      });
+      if (res.status === 401) {
+        logout();
+        throw new Error('Sessão expirada');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Erro na requisição');
+      return data;
     }
 
-    function login() {
-      const u = document.getElementById('username').value.trim();
-      const p = document.getElementById('password').value;
-      const found = users.find(x => x.username === u && x.password === p);
-      if (!found) { alert('Usuário ou senha inválidos'); return; }
-      currentUser = found;
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('app').style.display = 'block';
-      document.getElementById('currentUser').textContent = found.username + (found.role === 'admin' ? ' (Admin)' : '');
-      if (found.role === 'admin') document.getElementById('btnUsuarios').style.display = 'inline-block';
-      renderProductGrid();
-      renderCart();
-      renderStock();
-      renderReport();
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      try {
+        const data = await api('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        currentUser = { user: data.user, role: data.role };
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('currentUser').textContent = data.user + (data.role === 'admin' ? ' (Admin)' : '');
+        if (data.role === 'admin') document.getElementById('btnUsuarios').style.display = 'inline-block';
+        await loadBooks();
+        renderCart();
+        renderStock();
+        renderReport();
+      } catch (e) {
+        alert(e.message || 'Usuário ou senha inválidos');
+      }
     }
 
-    function logout() {
+    async function logout() {
+      try { await api('/api/logout', { method: 'POST' }); } catch {}
       currentUser = null;
       cart = [];
-      save();
+      saveCart();
       document.getElementById('app').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'block';
       document.getElementById('username').value = '';
@@ -304,65 +193,109 @@
     function showSection(id) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
-      if (id === 'vendas') renderProductGrid();
       if (id === 'estoque') renderStock();
       if (id === 'relatorio') renderReport();
       if (id === 'usuarios') renderUsers();
     }
 
-    function renderProductGrid() {
-      const div = document.getElementById('productGrid');
-      if (!books.length) { div.innerHTML = ''; return; }
-      div.innerHTML = books.map(b => `
-        <div class="product-card" onclick="addProduct('${b.isbn}')">
-          ${b.cover ? `<img src="${b.cover}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:6px;">` : '<div style="height:100px;background:#f0f0f0;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#999;font-size:0.7rem;margin-bottom:6px;">Sem capa</div>'}
-          <div class="title">${b.title}</div>
-          <div class="price">R$ ${b.price.toFixed(2)}</div>
-          <div class="stock">${b.stock} un.</div>
-        </div>
-      `).join('');
+    function showAddUser() {
+      document.getElementById('addUserForm').style.display = 'block';
     }
 
-    function addProduct(isbn) {
-      document.getElementById('barcodeInput').value = isbn;
-      addByBarcode();
+    async function saveNewUser() {
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newUserPassword').value;
+      const role = document.getElementById('newUserRole').value;
+      if (!username || !password) {
+        alert('Preencha usuário e senha.');
+        return;
+      }
+      try {
+        await api('/api/users', {
+          method: 'POST',
+          body: JSON.stringify({ username, password, role })
+        });
+        document.getElementById('addUserForm').style.display = 'none';
+        document.getElementById('newUsername').value = '';
+        document.getElementById('newUserPassword').value = '';
+        renderUsers();
+      } catch (e) {
+        alert(e.message);
+      }
     }
 
-    function addByBarcode() {
+    async function renderUsers() {
+      if (currentUser.role !== 'admin') return;
+      const div = document.getElementById('usersList');
+      try {
+        const users = await api('/api/users');
+        let html = '<table><thead><tr><th>Usuário</th><th>Perfil</th><th></th></tr></thead><tbody>';
+        users.forEach(u => {
+          html += `<tr>
+            <td>${u.username}</td>
+            <td>${u.role === 'admin' ? 'Administrador' : 'Vendedor'}</td>
+            <td>${u.username !== currentUser.user ? `<button onclick="deleteUser(${u.id})" class="danger" style="padding:6px 10px;">Excluir</button>` : ''}</td>
+          </tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) {
+        div.innerHTML = `<p class="error">${e.message}</p>`;
+      }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Excluir este usuário?')) return;
+      try {
+        await api(`/api/users/${id}`, { method: 'DELETE' });
+        renderUsers();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function loadBooks() {
+      books = await api('/api/books');
+    }
+
+    async function addByBarcode() {
       const code = document.getElementById('barcodeInput').value.trim();
       if (!code) return;
       const book = books.find(b => b.isbn === code);
-      if (!book) { alert('Livro não encontrado. Cadastre no Estoque.'); return; }
-      if (book.stock <= 0) { alert('Sem estoque.'); return; }
+      if (!book) {
+        alert('Livro não encontrado no estoque. Cadastre-o primeiro.');
+        return;
+      }
+      if (book.stock <= 0) {
+        alert('Sem estoque para este livro.');
+        return;
+      }
       const existing = cart.find(i => i.isbn === code);
       if (existing) {
         if (existing.qty < book.stock) existing.qty++;
-        else { alert('Estoque máximo atingido.'); return; }
+        else alert('Quantidade máxima em estoque atingida.');
       } else {
         cart.push({ isbn: book.isbn, title: book.title, price: book.price, qty: 1 });
       }
       document.getElementById('barcodeInput').value = '';
-      save();
+      saveCart();
       renderCart();
     }
 
     function renderCart() {
       const div = document.getElementById('cart');
       if (cart.length === 0) {
-        div.innerHTML = '<p style="color:#888; text-align:center; padding:20px;">Carrinho vazio</p>';
+        div.innerHTML = '<p style="color:#666; margin:15px 0;">Carrinho vazio</p>';
         document.getElementById('btnFinalizar').disabled = true;
       } else {
         let html = '';
         cart.forEach((item, idx) => {
           html += `<div class="cart-item">
-            <div><strong>${item.title}</strong><br><small>${item.isbn} · R$ ${item.price.toFixed(2)}</small></div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button onclick="changeQty(${idx},-1)" class="secondary" style="padding:8px 12px; min-height:36px;">−</button>
-              <span style="min-width:24px; text-align:center; font-weight:600;">${item.qty}</span>
-              <button onclick="changeQty(${idx},1)" class="secondary" style="padding:8px 12px; min-height:36px;">+</button>
-              <button onclick="removeItem(${idx})" class="danger" style="padding:8px 12px; min-height:36px;">✕</button>
+            <div>${item.title}<br><small>${item.isbn} • R$ ${item.price.toFixed(2)} x ${item.qty}</small></div>
+            <div>
+              <button onclick="changeQty(${idx}, -1)" class="secondary" style="padding:6px 10px;">-</button>
+              <button onclick="changeQty(${idx}, 1)" class="secondary" style="padding:6px 10px;">+</button>
+              <button onclick="removeItem(${idx})" class="danger" style="padding:6px 10px;">✕</button>
             </div>
           </div>`;
         });
@@ -380,265 +313,242 @@
       if (newQty < 1) { removeItem(idx); return; }
       if (newQty > book.stock) { alert('Estoque insuficiente'); return; }
       item.qty = newQty;
-      save();
+      saveCart();
       renderCart();
     }
 
     function removeItem(idx) {
       cart.splice(idx, 1);
-      save();
+      saveCart();
       renderCart();
     }
 
-    function finalizarVenda() {
+    async function finalizarVenda() {
       if (cart.length === 0) return;
-      cart.forEach(item => {
-        const book = books.find(b => b.isbn === item.isbn);
-        if (book) book.stock -= item.qty;
-      });
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      sales.push({
-        date: new Date().toISOString(),
-        seller: currentUser.username,
-        items: [...cart],
-        total
-      });
-      const sold = [...cart];
-      cart = [];
-      save();
-      renderCart();
-      document.getElementById('vendaMsg').innerHTML = `<div class="alert">✓ Venda concluída! Total: R$ ${total.toFixed(2)}</div>`;
-      printReceipt(sold, total);
-      setTimeout(() => document.getElementById('vendaMsg').innerHTML = '', 4000);
+      try {
+        const result = await api('/api/sales', {
+          method: 'POST',
+          body: JSON.stringify({ items: cart })
+        });
+        const soldItems = [...cart];
+        const total = result.total;
+        cart = [];
+        saveCart();
+        renderCart();
+        await loadBooks();
+        document.getElementById('vendaMsg').innerHTML = `<div class="alert">Venda realizada com sucesso! Total: R$ ${total.toFixed(2)} • Vendedor: ${currentUser.user}</div>`;
+        printReceipt(soldItems, total);
+        setTimeout(() => document.getElementById('vendaMsg').innerHTML = '', 4000);
+      } catch (e) {
+        alert(e.message);
+      }
     }
 
     function printReceipt(items, total) {
-      const w = window.open('', '_blank', 'width=320,height=500');
+      const w = window.open('', '_blank', 'width=300,height=500');
       if (!w) return;
       const now = new Date().toLocaleString('pt-BR');
-      let html = `<html><head><title>Cupom</title><style>
-        body{font-family:monospace;font-size:13px;width:280px;margin:10px auto;}
-        h2{text-align:center;margin:4px 0;} .line{border-top:1px dashed #000;margin:8px 0;}
-        .right{text-align:right;} .center{text-align:center;}
-      </style></head><body>
-        <h2>📚 CUPOM</h2>
+      let html = `<html><head><title>Cupom</title>
+        <style>
+          body { font-family: monospace; font-size: 12px; width: 280px; margin: 10px; }
+          h2 { text-align: center; margin: 5px 0; }
+          .line { border-top: 1px dashed #000; margin: 8px 0; }
+          .right { text-align: right; }
+          .center { text-align: center; }
+        </style></head><body>
+        <h2>📚 CUPOM DE VENDA</h2>
         <div class="center">Sistema de Livros</div>
         <div class="line"></div>
         <div>Data: ${now}</div>
-        <div>Vendedor: ${currentUser.username}</div>
+        <div>Vendedor: ${currentUser.user}</div>
         <div class="line"></div>`;
       items.forEach(i => {
-        html += `<div>${i.qty}x ${i.title}</div><div class="right">R$ ${(i.price*i.qty).toFixed(2)}</div>`;
+        html += `<div>${i.qty}x ${i.title}</div>
+                 <div class="right">R$ ${(i.price * i.qty).toFixed(2)}</div>`;
       });
       html += `<div class="line"></div>
-        <div class="right"><strong>TOTAL: R$ ${total.toFixed(2)}</strong></div>
-        <div class="line"></div>
-        <div class="center">Obrigado!</div>
-        <script>window.print();setTimeout(()=>window.close(),800);<\/script>
-      </body></html>`;
+               <div class="right"><strong>TOTAL: R$ ${total.toFixed(2)}</strong></div>
+               <div class="line"></div>
+               <div class="center">Obrigado pela preferência!</div>
+               <script>window.print(); setTimeout(() => window.close(), 500);</script>
+               </body></html>`;
       w.document.write(html);
       w.document.close();
     }
 
     function startScanner() {
       document.getElementById('reader').style.display = 'block';
-      document.getElementById('stopScan').style.display = 'block';
+      document.getElementById('stopScan').style.display = 'inline-block';
       html5QrCode = new Html5Qrcode("reader");
       html5QrCode.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 250, height: 140 } },
-        (text) => { document.getElementById('barcodeInput').value = text; stopScanner(); addByBarcode(); },
+        { fps: 10, qrbox: { width: 250, height: 150 } },
+        (decodedText) => {
+          document.getElementById('barcodeInput').value = decodedText;
+          stopScanner();
+          addByBarcode();
+        },
         () => {}
-      ).catch(err => { alert('Erro na câmera: ' + err); stopScanner(); });
+      ).catch(err => {
+        alert('Erro ao acessar câmera: ' + err);
+        stopScanner();
+      });
     }
+
     function stopScanner() {
-      if (html5QrCode) html5QrCode.stop().then(() => {
-        document.getElementById('reader').style.display = 'none';
-        document.getElementById('stopScan').style.display = 'none';
-      }).catch(() => {});
-    }
-
-    async function fetchBookInfo(isbn) {
-      const clean = isbn.replace(/[^0-9X]/gi, '');
-      if (clean.length < 10) return null;
-      try {
-        const coverUrl = `https://covers.openlibrary.org/b/isbn/${clean}-M.jpg?default=false`;
-        const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${clean}`);
-        const gData = await gRes.json();
-        let title = '', author = '', cover = coverUrl;
-        if (gData.items && gData.items.length) {
-          const info = gData.items[0].volumeInfo;
-          title = info.title || '';
-          author = (info.authors || []).join(', ');
-          if (info.imageLinks?.thumbnail) {
-            cover = info.imageLinks.thumbnail.replace('http:', 'https:');
-          }
-        }
-        try {
-          const imgCheck = await fetch(coverUrl, { method: 'HEAD' });
-          if (!imgCheck.ok) cover = cover.includes('googleapis') ? cover : '';
-        } catch {}
-        return { title, author, cover: cover || '' };
-      } catch (e) {
-        console.error(e);
-        return null;
+      if (html5QrCode) {
+        html5QrCode.stop().then(() => {
+          document.getElementById('reader').style.display = 'none';
+          document.getElementById('stopScan').style.display = 'none';
+        }).catch(() => {});
       }
     }
 
-    async function searchAndUpdateBook(isbn) {
-      const info = await fetchBookInfo(isbn);
-      if (!info) { alert('Não foi possível buscar informações.'); return; }
-      const book = books.find(b => b.isbn === isbn);
-      if (book) {
-        if (info.title) book.title = info.title;
-        if (info.author) book.author = info.author;
-        if (info.cover) book.cover = info.cover;
-        save();
-        renderStock();
-        renderProductGrid();
-        alert('Livro atualizado com capa e informações!');
-      } else {
-        alert('Livro não encontrado no estoque.');
-      }
+    function showAddBook() {
+      document.getElementById('addBookForm').style.display = 'block';
     }
 
-    function saveNewBook() {
+    async function saveNewBook() {
       const isbn = document.getElementById('newIsbn').value.trim();
       const title = document.getElementById('newTitle').value.trim();
       const author = document.getElementById('newAuthor').value.trim();
       const price = parseFloat(document.getElementById('newPrice').value);
       const stock = parseInt(document.getElementById('newStock').value) || 0;
-      if (!isbn || !title || isNaN(price)) { alert('Preencha ISBN, título e preço.'); return; }
-      if (books.find(b => b.isbn === isbn)) { alert('ISBN já existe.'); return; }
-      books.push({ isbn, title, author, price, stock, cover: '' });
-      save();
-      fetchBookInfo(isbn).then(info => {
-        if (info && info.cover) {
-          const b = books.find(x => x.isbn === isbn);
-          if (b) { b.cover = info.cover; if (info.author && !b.author) b.author = info.author; save(); renderStock(); renderProductGrid(); }
-        }
-      });
-      document.getElementById('addBookForm').style.display = 'none';
-      ['newIsbn','newTitle','newAuthor','newPrice','newStock'].forEach(id => document.getElementById(id).value = '');
-      renderStock();
+      if (!isbn || !title || isNaN(price)) {
+        alert('Preencha ISBN, título e preço.');
+        return;
+      }
+      try {
+        await api('/api/books', {
+          method: 'POST',
+          body: JSON.stringify({ isbn, title, author, price, stock })
+        });
+        document.getElementById('addBookForm').style.display = 'none';
+        document.getElementById('newIsbn').value = '';
+        document.getElementById('newTitle').value = '';
+        document.getElementById('newAuthor').value = '';
+        document.getElementById('newPrice').value = '';
+        document.getElementById('newStock').value = '';
+        await loadBooks();
+        renderStock();
+      } catch (e) {
+        alert(e.message);
+      }
     }
 
     function renderStock() {
-      const low = books.filter(b => b.stock < 5);
-      document.getElementById('lowStockAlert').innerHTML = low.length
-        ? `<div class="error" style="margin-bottom:12px;"><strong>⚠️ Estoque baixo:</strong> ${low.map(b => b.title + ' (' + b.stock + ')').join(', ')}</div>`
-        : '';
       const div = document.getElementById('stockList');
-      if (!books.length) { div.innerHTML = '<p>Nenhum livro.</p>'; return; }
-      let html = '<table><thead><tr><th>Capa</th><th>Título</th><th>Preço</th><th>Estoque</th><th></th></tr></thead><tbody>';
+      checkLowStock();
+      if (books.length === 0) {
+        div.innerHTML = '<p>Nenhum livro cadastrado.</p>';
+        return;
+      }
+      let html = '<table><thead><tr><th>ISBN</th><th>Título</th><th>Preço</th><th>Estoque</th><th></th></tr></thead><tbody>';
       books.forEach((b, i) => {
+        const low = b.stock < 5 ? ' low-stock' : '';
         html += `<tr>
-          <td>${b.cover ? `<img src="${b.cover}" style="width:40px;height:56px;object-fit:cover;border-radius:4px;">` : '<div style="width:40px;height:56px;background:#eee;border-radius:4px;"></div>'}</td>
-          <td>${b.title}<br><small style="color:#888;">${b.isbn}</small><br><small style="color:#aaa;">${b.author||''}</small></td>
+          <td>${b.isbn}</td>
+          <td>${b.title}<br><small>${b.author || ''}</small></td>
           <td>R$ ${b.price.toFixed(2)}</td>
-          <td class="${b.stock<5?'low-stock':''}">${b.stock}</td>
-          <td><button onclick="editStock(${i})" class="secondary" style="padding:6px 10px;min-height:32px;font-size:0.85rem;">Editar</button>
-              <button onclick="searchAndUpdateBook('${b.isbn}')" class="secondary" style="padding:6px 10px;min-height:32px;font-size:0.85rem;margin-left:4px;">🔍 Capa</button></td>
+          <td class="${low}">${b.stock}</td>
+          <td><button onclick="editStock('${b.isbn}', ${b.stock})" class="secondary" style="padding:6px 10px;">Ajustar</button></td>
         </tr>`;
       });
-      div.innerHTML = html + '</tbody></table>';
+      html += '</tbody></table>';
+      div.innerHTML = html;
     }
 
-    function editStock(idx) {
-      const b = books[idx];
-      const ns = prompt('Novo estoque para "' + b.title + '":', b.stock);
-      if (ns !== null && !isNaN(ns)) { b.stock = parseInt(ns); save(); renderStock(); }
-    }
-
-    function processXml() {
-      const file = document.getElementById('xmlFile').files[0];
-      if (!file) { alert('Selecione um arquivo XML'); return; }
-      const reader = new FileReader();
-      reader.onload = e => {
+    async function editStock(isbn, current) {
+      const newStock = prompt(`Novo estoque para o livro:`, current);
+      if (newStock !== null && !isNaN(newStock)) {
         try {
-          const xml = new DOMParser().parseFromString(e.target.result, 'text/xml');
-          const dets = xml.getElementsByTagName('det');
-          let added = 0, updated = 0;
-          for (let det of dets) {
-            const prod = det.getElementsByTagName('prod')[0];
-            if (!prod) continue;
-            const cEAN = prod.getElementsByTagName('cEAN')[0]?.textContent || '';
-            const cProd = prod.getElementsByTagName('cProd')[0]?.textContent || '';
-            const xProd = prod.getElementsByTagName('xProd')[0]?.textContent || '';
-            const qCom = parseFloat(prod.getElementsByTagName('qCom')[0]?.textContent || 0);
-            const vUnCom = parseFloat(prod.getElementsByTagName('vUnCom')[0]?.textContent || 0);
-            const code = (cEAN && cEAN !== 'SEM GTIN') ? cEAN : cProd;
-            if (!code || !xProd || qCom <= 0) continue;
-            const qty = Math.round(qCom);
-            let book = books.find(b => b.isbn === code);
-            if (book) { book.stock += qty; if (vUnCom > 0) book.price = vUnCom; updated++; }
-            else { books.push({ isbn: code, title: xProd, author: '', price: vUnCom, stock: qty, cover: '' }); added++; }
-          }
-          save();
-          document.getElementById('xmlMsg').innerHTML = `<div class="alert">✓ ${updated} atualizados, ${added} novos</div>`;
-          document.getElementById('xmlFile').value = '';
-        } catch (err) {
-          document.getElementById('xmlMsg').innerHTML = `<div class="error">Erro: ${err.message}</div>`;
+          await api(`/api/books/${isbn}`, {
+            method: 'PUT',
+            body: JSON.stringify({ stock: parseInt(newStock) })
+          });
+          await loadBooks();
+          renderStock();
+        } catch (e) {
+          alert(e.message);
         }
-      };
-      reader.readAsText(file);
+      }
     }
 
-    function renderReport() {
+    async function uploadXml() {
+      const fileInput = document.getElementById('xmlFile');
+      if (!fileInput.files.length) {
+        alert('Selecione um arquivo XML');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      try {
+        const res = await fetch('/api/xml-entry', {
+          method: 'POST',
+          credentials: 'include',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erro');
+        document.getElementById('xmlMsg').innerHTML = `<div class="alert">Entrada concluída!<br>${data.updated} livros atualizados<br>${data.added} livros novos cadastrados</div>`;
+        fileInput.value = '';
+        await loadBooks();
+      } catch (e) {
+        document.getElementById('xmlMsg').innerHTML = `<div class="error">${e.message}</div>`;
+      }
+    }
+
+    async function renderReport() {
+      const div = document.getElementById('salesReport');
       const start = document.getElementById('reportStart').value;
       const end = document.getElementById('reportEnd').value;
-      let list = currentUser.role === 'admin' ? sales : sales.filter(s => s.seller === currentUser.username);
-      if (start) list = list.filter(s => s.date >= start);
-      if (end) list = list.filter(s => s.date <= end + 'T23:59:59');
-      const div = document.getElementById('salesReport');
-      if (!list.length) { div.innerHTML = '<p style="color:#888;">Nenhuma venda no período.</p>'; return; }
-      let total = 0;
-      let html = `<p style="margin-bottom:8px;"><strong>${list.length}</strong> venda(s)</p>
-        <table><thead><tr><th>Data</th><th>Vendedor</th><th>Itens</th><th>Total</th></tr></thead><tbody>`;
-      list.slice().reverse().forEach(s => {
-        total += s.total;
-        const date = new Date(s.date).toLocaleString('pt-BR');
-        const items = s.items.map(i => i.qty + 'x ' + i.title).join(', ');
-        html += `<tr><td><small>${date}</small></td><td>${s.seller}</td><td><small>${items}</small></td><td>R$ ${s.total.toFixed(2)}</td></tr>`;
-      });
-      div.innerHTML = html + `</tbody></table><p class="total">Total: R$ ${total.toFixed(2)}</p>`;
+      try {
+        let url = '/api/sales';
+        const params = [];
+        if (start) params.push('start=' + start);
+        if (end) params.push('end=' + end);
+        if (params.length) url += '?' + params.join('&');
+        const sales = await api(url);
+        if (sales.length === 0) {
+          div.innerHTML = '<p>Nenhuma venda no período selecionado.</p>';
+          return;
+        }
+        let totalGeral = 0;
+        let html = `<p><strong>${sales.length}</strong> vendas ${currentUser.role === 'admin' ? '(todas)' : '(suas)'}.</p>`;
+        html += '<table><thead><tr><th>Data</th><th>Vendedor</th><th>Itens</th><th>Total</th></tr></thead><tbody>';
+        sales.forEach(s => {
+          totalGeral += s.total;
+          const date = new Date(s.date).toLocaleString('pt-BR');
+          const items = s.items.map(i => `${i.qty}x ${i.title}`).join(', ');
+          html += `<tr><td>${date}</td><td>${s.seller}</td><td>${items}</td><td>R$ ${s.total.toFixed(2)}</td></tr>`;
+        });
+        html += `</tbody></table><p class="total">Total: R$ ${totalGeral.toFixed(2)}</p>`;
+        div.innerHTML = html;
+      } catch (e) {
+        div.innerHTML = `<p class="error">${e.message}</p>`;
+      }
     }
 
-    function saveNewUser() {
-      const username = document.getElementById('newUsername').value.trim();
-      const password = document.getElementById('newUserPassword').value;
-      const role = document.getElementById('newUserRole').value;
-      if (!username || !password) { alert('Preencha usuário e senha.'); return; }
-      if (users.find(u => u.username === username)) { alert('Usuário já existe.'); return; }
-      users.push({ id: Date.now(), username, password, role });
-      save();
-      document.getElementById('addUserForm').style.display = 'none';
-      document.getElementById('newUsername').value = '';
-      document.getElementById('newUserPassword').value = '';
-      renderUsers();
+    function clearReportFilter() {
+      document.getElementById('reportStart').value = '';
+      document.getElementById('reportEnd').value = '';
+      renderReport();
     }
 
-    function renderUsers() {
-      const div = document.getElementById('usersList');
-      let html = '<table><thead><tr><th>Usuário</th><th>Perfil</th><th></th></tr></thead><tbody>';
-      users.forEach(u => {
-        html += `<tr>
-          <td>${u.username}</td>
-          <td>${u.role === 'admin' ? 'Admin' : 'Vendedor'}</td>
-          <td>${u.username !== currentUser.username ? `<button onclick="deleteUser(${u.id})" class="danger" style="padding:6px 10px;min-height:32px;font-size:0.85rem;">Excluir</button>` : ''}</td>
-        </tr>`;
-      });
-      div.innerHTML = html + '</tbody></table>';
+    async function checkLowStock() {
+      try {
+        const low = await api('/api/low-stock');
+        const alertDiv = document.getElementById('lowStockAlert');
+        if (low.length > 0) {
+          const names = low.map(b => `${b.title} (${b.stock})`).join(', ');
+          alertDiv.innerHTML = `<div class="error" style="margin-bottom:15px;"><strong>⚠️ Estoque baixo:</strong> ${names}</div>`;
+        } else {
+          alertDiv.innerHTML = '';
+        }
+      } catch {}
     }
 
-    function deleteUser(id) {
-      if (!confirm('Excluir usuário?')) return;
-      users = users.filter(u => u.id !== id);
-      save();
-      renderUsers();
-    }
-
-    document.getElementById('barcodeInput').addEventListener('keypress', e => {
+    document.getElementById('barcodeInput')?.addEventListener('keypress', e => {
       if (e.key === 'Enter') addByBarcode();
     });
   </script>

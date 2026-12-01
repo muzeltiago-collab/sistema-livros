@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+  <NFe>
+    <infNFe>
+      <det nItem="1">
+        <prod>
+          <cProd>9788535902778</cProd>
+          <cEAN>9788535902778</cEAN>
+          <xProd>O Pequeno Príncipe - Antoine de Saint-Exupéry</xProd>
+          <NCM>49019900</NCM>
+          <qCom>5.0000</qCom>
+          <vUnCom>25.00</vUnCom>
+          <vProd>125.00</vProd>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>9788571648465</cProd>
+          <cEAN>9788571648465</cEAN>
+          <xProd>Harry Potter e a Pedra Filosofal</xProd>
+          <NCM>49019900</NCM>
+          <qCom>3.0000</qCom>
+          <vUnCom>45.00</vUnCom>
+          <vProd>135.00</vProd>
+        </prod>
+      </det>
+      <det nItem="3">
+        <prod>
+          <cProd>9788501110000</cProd>
+          <cEAN>9788501110000</cEAN>
+          <xProd>Novo Livro de Exemplo - Autor Teste</xProd>
+          <NCM>49019900</NCM>
+          <qCom>10.0000</qCom>
+          <vUnCom>39.90</vUnCom>
+          <vProd>399.00</vProd>
+        </prod>
+      </det>
+    </infNFe>
+  </NFe>
+</nfeProc>

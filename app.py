@@ -8,6 +8,9 @@ from functools import wraps
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 app.secret_key = 'sistema-livros-secret-2026'
+app.config['SESSION_COOKIE_SECURE'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
 CORS(app, supports_credentials=True)
 
 DB_PATH = os.path.join(os.path.dirname(__file__), 'livros.db')

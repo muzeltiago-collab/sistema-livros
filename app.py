@@ -9,7 +9,7 @@ from functools import wraps
 app = Flask(__name__, static_folder='.', static_url_path='')
 app.secret_key = 'sistema-livros-secret-2026'
 app.config['SESSION_COOKIE_SECURE'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 CORS(app, supports_credentials=True)
 

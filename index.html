@@ -159,6 +159,10 @@
     async function login() {
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
+      const btn = document.querySelector('#loginScreen button');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
       try {
         const data = await api('/api/login', {
           method: 'POST',
@@ -175,6 +179,9 @@
         renderReport();
       } catch (e) {
         alert(e.message || 'Usuário ou senha inválidos');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
       }
     }
 

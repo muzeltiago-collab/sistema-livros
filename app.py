@@ -5,13 +5,12 @@ import os
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from functools import wraps
+import jwt
+from datetime import timedelta
 
 app = Flask(__name__, static_folder='.', static_url_path='')
-app.secret_key = 'sistema-livros-secret-2026'
-app.config['SESSION_COOKIE_SECURE'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'None'
-app.config['SESSION_COOKIE_HTTPONLY'] = True
-CORS(app, supports_credentials=True)
+app.config['SECRET_KEY'] = 'sistema-livros-jwt-secret-2026-secure'
+CORS(app)
 
 DB_PATH = os.path.join(os.path.dirname(__file__), 'livros.db')
 
@@ -70,15 +69,28 @@ init_db()
 def login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        if 'user' not in session:
-            return jsonify({'error': 'Não autenticado'}), 401
+        token = None
+        if 'Authorization' in request.headers:
+            auth = request.headers['Authorization']
+            if auth.startswith('Bearer '):
+                token = auth.split(' ')[1]
+        if not token:
+            return jsonify({'error': 'Token ausente'}), 401
+        try:
+            data = jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
+            request.current_user = data['user']
+            request.current_role = data['role']
+        except jwt.ExpiredSignatureError:
+            return jsonify({'error': 'Token expirado'}), 401
+        except jwt.InvalidTokenError:
+            return jsonify({'error': 'Token inválido'}), 401
         return f(*args, **kwargs)
     return decorated
 
 def admin_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        if 'user' not in session or session.get('role') != 'admin':
+        if 'user' not in session or getattr(request, 'current_role', None) != 'admin':
             return jsonify({'error': 'Acesso restrito'}), 403
         return f(*args, **kwargs)
     return decorated
@@ -96,14 +108,13 @@ def login():
     user = conn.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password)).fetchone()
     conn.close()
     if user:
-        session['user'] = user['username']
+        request.current_user = user['username']
         session['role'] = user['role']
         return jsonify({'success': True, 'user': user['username'], 'role': user['role']})
     return jsonify({'error': 'Usuário ou senha inválidos'}), 401
 
 @app.route('/api/logout', methods=['POST'])
 def logout():
-    session.clear()
     return jsonify({'success': True})
 
 @app.route('/api/books', methods=['GET'])
@@ -161,9 +172,9 @@ def get_sales():
     conn = get_db()
     query = "SELECT * FROM sales WHERE 1=1"
     params = []
-    if session.get('role') != 'admin':
+    if getattr(request, 'current_role', None) != 'admin':
         query += " AND seller=?"
-        params.append(session['user'])
+        params.append(request.current_user)
     if start:
         query += " AND date >= ?"
         params.append(start)
@@ -196,7 +207,7 @@ def create_sale():
         total += item['price'] * item['qty']
     cursor = conn.cursor()
     cursor.execute("INSERT INTO sales (date, seller, total) VALUES (?, ?, ?)",
-                   (datetime.now().isoformat(), session['user'], total))
+                   (datetime.now().isoformat(), request.current_user, total))
     sale_id = cursor.lastrowid
     for item in items:
         cursor.execute("UPDATE books SET stock = stock - ? WHERE isbn=?", (item['qty'], item['isbn']))

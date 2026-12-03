@@ -133,6 +133,7 @@
   <script>
     const API = '';
     let currentUser = null;
+      localStorage.removeItem('token');
     let books = [];
     let cart = JSON.parse(localStorage.getItem('cart') || '[]');
     let html5QrCode = null;
@@ -142,9 +143,11 @@
     }
 
     async function api(path, options = {}) {
+      const token = localStorage.getItem('token');
+      const headers = { 'Content-Type': 'application/json', ...options.headers };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
       const res = await fetch(API + path, {
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', ...options.headers },
+        headers,
         ...options
       });
       if (res.status === 401) {
@@ -178,6 +181,7 @@
           body: JSON.stringify({ username, password })
         });
         currentUser = { user: data.user, role: data.role };
+        if (data.token) localStorage.setItem('token', data.token);
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('app').style.display = 'block';
         document.getElementById('currentUser').textContent = data.user + (data.role === 'admin' ? ' (Admin)' : '');
@@ -198,6 +202,7 @@
     async function logout() {
       try { await api('/api/logout', { method: 'POST' }); } catch {}
       currentUser = null;
+      localStorage.removeItem('token');
       cart = [];
       saveCart();
       document.getElementById('app').style.display = 'none';

@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify, session, send_from_directory
 from flask_cors import CORS
-import sqlite3
+import psycopg2
+from psycopg2.extras import RealDictCursor
+import bcrypt
 import os
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -15,15 +17,17 @@ CORS(app)
 DB_PATH = os.path.join(os.path.dirname(__file__), 'livros.db')
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
+    database_url = os.getenv('DATABASE_URL')
+    if not database_url:
+        raise Exception('DATABASE_URL não configurada')
+    conn = psycopg2.connect(database_url, cursor_factory=RealDictCursor)
     return conn
 
 def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         username TEXT UNIQUE,
         password TEXT,
         role TEXT
@@ -36,13 +40,13 @@ def init_db():
         stock INTEGER
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS sales (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         date TEXT,
         seller TEXT,
         total REAL
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS sale_items (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         sale_id INTEGER,
         isbn TEXT,
         title TEXT,
@@ -51,8 +55,8 @@ def init_db():
     )''')
     c.execute("SELECT COUNT(*) FROM users")
     if c.fetchone()[0] == 0:
-        c.execute("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", ('admin', 'admin', 'admin'))
-        c.execute("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", ('vendedor', '123', 'seller'))
+        c.execute("INSERT INTO users (username, password, role) VALUES (%s, %s, %s)", ('admin', bcrypt.hashpw('admin'.encode(), bcrypt.gensalt()).decode(), 'admin'))
+        c.execute("INSERT INTO users (username, password, role) VALUES (%s, %s, %s)", ('vendedor', bcrypt.hashpw('123'.encode(), bcrypt.gensalt()).decode(), 'seller'))
     c.execute("SELECT COUNT(*) FROM books")
     if c.fetchone()[0] == 0:
         books = [
@@ -60,7 +64,7 @@ def init_db():
             ('9788535914849', 'Dom Casmurro', 'Machado de Assis', 34.90, 8),
             ('9788571648465', 'Harry Potter e a Pedra Filosofal', 'J.K. Rowling', 49.90, 22)
         ]
-        c.executemany("INSERT INTO books (isbn, title, author, price, stock) VALUES (?, ?, ?, ?, ?)", books)
+        c.executemany("INSERT INTO books (isbn, title, author, price, stock) VALUES (%s, %s, %s, %s, %s)", books)
     conn.commit()
     conn.close()
 
@@ -105,9 +109,9 @@ def login():
     username = data.get('username', '').strip()
     password = data.get('password', '')
     conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password)).fetchone()
+    user = conn.execute("SELECT * FROM users WHERE username=%s", (username,)).fetchone()
     conn.close()
-    if user:
+    if user and bcrypt.checkpw(password.encode(), user['password'].encode()):
         request.current_user = user['username']
         session['role'] = user['role']
         return jsonify({'success': True, 'user': user['username'], 'role': user['role']})
@@ -138,7 +142,7 @@ def add_book():
         return jsonify({'error': 'ISBN e título obrigatórios'}), 400
     conn = get_db()
     try:
-        conn.execute("INSERT INTO books (isbn, title, author, price, stock) VALUES (?, ?, ?, ?, ?)",
+        conn.execute("INSERT INTO books (isbn, title, author, price, stock) VALUES (%s, %s, %s, %s, %s)",
                      (isbn, title, author, price, stock))
         conn.commit()
         conn.close()
@@ -152,14 +156,14 @@ def add_book():
 def update_book(isbn):
     data = request.json
     conn = get_db()
-    book = conn.execute("SELECT * FROM books WHERE isbn=?", (isbn,)).fetchone()
+    book = conn.execute("SELECT * FROM books WHERE isbn=%s", (isbn,)).fetchone()
     if not book:
         conn.close()
         return jsonify({'error': 'Livro não encontrado'}), 404
     if data.get('stock') is not None:
-        conn.execute("UPDATE books SET stock=? WHERE isbn=?", (int(data['stock']), isbn))
+        conn.execute("UPDATE books SET stock=%s WHERE isbn=%s", (int(data['stock']), isbn))
     if data.get('price') is not None:
-        conn.execute("UPDATE books SET price=? WHERE isbn=?", (float(data['price']), isbn))
+        conn.execute("UPDATE books SET price=%s WHERE isbn=%s", (float(data['price']), isbn))
     conn.commit()
     conn.close()
     return jsonify({'success': True})
@@ -173,19 +177,19 @@ def get_sales():
     query = "SELECT * FROM sales WHERE 1=1"
     params = []
     if getattr(request, 'current_role', None) != 'admin':
-        query += " AND seller=?"
+        query += " AND seller=%s"
         params.append(request.current_user)
     if start:
-        query += " AND date >= ?"
+        query += " AND date >= %s"
         params.append(start)
     if end:
-        query += " AND date <= ?"
+        query += " AND date <= %s"
         params.append(end + 'T23:59:59')
     query += " ORDER BY date DESC"
     sales = conn.execute(query, params).fetchall()
     result = []
     for s in sales:
-        items = [dict(row) for row in conn.execute("SELECT * FROM sale_items WHERE sale_id=?", (s['id'],)).fetchall()]
+        items = [dict(row) for row in conn.execute("SELECT * FROM sale_items WHERE sale_id=%s", (s['id'],)).fetchall()]
         result.append({'id': s['id'], 'date': s['date'], 'seller': s['seller'], 'total': s['total'], 'items': items})
     conn.close()
     return jsonify(result)
@@ -200,18 +204,18 @@ def create_sale():
     conn = get_db()
     total = 0
     for item in items:
-        book = conn.execute("SELECT * FROM books WHERE isbn=?", (item['isbn'],)).fetchone()
+        book = conn.execute("SELECT * FROM books WHERE isbn=%s", (item['isbn'],)).fetchone()
         if not book or book['stock'] < item['qty']:
             conn.close()
             return jsonify({'error': f'Estoque insuficiente para {item.get("title", item["isbn"])}'}), 400
         total += item['price'] * item['qty']
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO sales (date, seller, total) VALUES (?, ?, ?)",
+    cursor.execute("INSERT INTO sales (date, seller, total) VALUES (%s, %s, %s)",
                    (datetime.now().isoformat(), request.current_user, total))
     sale_id = cursor.lastrowid
     for item in items:
-        cursor.execute("UPDATE books SET stock = stock - ? WHERE isbn=?", (item['qty'], item['isbn']))
-        cursor.execute("INSERT INTO sale_items (sale_id, isbn, title, price, qty) VALUES (?, ?, ?, ?, ?)",
+        cursor.execute("UPDATE books SET stock = stock - %s WHERE isbn=%s", (item['qty'], item['isbn']))
+        cursor.execute("INSERT INTO sale_items (sale_id, isbn, title, price, qty) VALUES (%s, %s, %s, %s, %s)",
                        (sale_id, item['isbn'], item['title'], item['price'], item['qty']))
     conn.commit()
     conn.close()
@@ -244,7 +248,7 @@ def add_user():
         return jsonify({'error': 'Usuário e senha obrigatórios'}), 400
     conn = get_db()
     try:
-        conn.execute("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", (username, password, role))
+        conn.execute("INSERT INTO users (username, password, role) VALUES (%s, %s, %s)", (username, password, role))
         conn.commit()
         conn.close()
         return jsonify({'success': True})
@@ -276,13 +280,13 @@ def xml_entry():
             code = cEAN if cEAN and cEAN != 'SEM GTIN' else cProd
             if not code or not xProd or qCom <= 0: continue
             qty = int(round(qCom))
-            book = conn.execute("SELECT * FROM books WHERE isbn=?", (code,)).fetchone()
+            book = conn.execute("SELECT * FROM books WHERE isbn=%s", (code,)).fetchone()
             if book:
-                conn.execute("UPDATE books SET stock = stock + ?, price = ? WHERE isbn=?",
+                conn.execute("UPDATE books SET stock = stock + %s, price = %s WHERE isbn=%s",
                              (qty, vUnCom if vUnCom > 0 else book['price'], code))
                 updated += 1
             else:
-                conn.execute("INSERT INTO books (isbn, title, author, price, stock) VALUES (?, ?, ?, ?, ?)",
+                conn.execute("INSERT INTO books (isbn, title, author, price, stock) VALUES (%s, %s, %s, %s, %s)",
                              (code, xProd, '', vUnCom, qty))
                 added += 1
         conn.commit()
@@ -290,6 +294,43 @@ def xml_entry():
         return jsonify({'success': True, 'added': added, 'updated': updated})
     except Exception as e:
         return jsonify({'error': str(e)}), 400
+
+
+@app.route('/api/reports/bestsellers', methods=['GET'])
+@login_required
+def bestsellers():
+    days = int(request.args.get('days', 30))
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""
+        SELECT si.isbn, si.title, SUM(si.qty) as total_qty, SUM(si.price * si.qty) as total_value
+        FROM sale_items si
+        JOIN sales s ON si.sale_id = s.id
+        WHERE s.date >= NOW() - INTERVAL '%s days'
+        GROUP BY si.isbn, si.title
+        ORDER BY total_qty DESC
+        LIMIT 10
+    """, (days,))
+    rows = c.fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+@app.route('/api/reports/stagnant', methods=['GET'])
+@login_required
+def stagnant():
+    days = int(request.args.get('days', 60))
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""
+        SELECT isbn, title, author, stock, price
+        FROM books
+        WHERE stock > 0
+          AND (last_sale IS NULL OR last_sale < NOW() - INTERVAL '%s days')
+        ORDER BY stock DESC
+    """, (days,))
+    rows = c.fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
 
 if __name__ == '__main__':
     print("\n" + "="*50)

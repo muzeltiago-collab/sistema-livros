@@ -59,6 +59,8 @@
         <button onclick="showSection('estoque')">📦 Estoque</button>
         <button onclick="showSection('entrada')">📄 Entrada XML</button>
         <button onclick="showSection('relatorio')">📊 Relatório</button>
+        <button onclick="showSection('bestsellers')">🏆 Mais Vendidos</button>
+        <button onclick="showSection('stagnant')">⏳ Estoque Parado</button>
         <button id="btnUsuarios" onclick="showSection('usuarios')" style="display:none;">👥 Usuários</button>
       </nav>
 
@@ -128,6 +130,16 @@
         <div id="usersList"></div>
       </div>
     </div>
+  
+      <div id="bestsellers" class="section">
+        <h2>Mais Vendidos (30 dias)</h2>
+        <div id="bestsellersList"></div>
+      </div>
+      <div id="stagnant" class="section">
+        <h2>Estoque Parado (60+ dias)</h2>
+        <div id="stagnantList"></div>
+      </div>
+
   </div>
 
   <script>
@@ -213,6 +225,8 @@
     }
 
     function showSection(id) {
+      if (id === 'bestsellers') loadBestsellers();
+      if (id === 'stagnant') loadStagnant();
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       if (id === 'estoque') renderStock();
@@ -281,7 +295,36 @@
     }
 
     async function addByBarcode() {
-      const code = document.getElementById('barcodeInput').value.trim();
+      const code = 
+    async function loadBestsellers() {
+      const div = document.getElementById('bestsellersList');
+      try {
+        const data = await api('/api/reports/bestsellers?days=30');
+        if (!data.length) { div.innerHTML = '<p>Nenhuma venda nos últimos 30 dias.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}</td><td>${b.total_qty}</td><td>R$ ${b.total_value.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    async function loadStagnant() {
+      const div = document.getElementById('stagnantList');
+      try {
+        const data = await api('/api/reports/stagnant?days=60');
+        if (!data.length) { div.innerHTML = '<p>Nenhum livro parado.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Estoque</th><th>Preço</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}<br><small>${b.isbn}</small></td><td>${b.stock}</td><td>R$ ${b.price.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    document.getElementById('barcodeInput').value.trim();
       if (!code) return;
       const book = books.find(b => b.isbn === code);
       if (!book) {
@@ -299,7 +342,36 @@
       } else {
         cart.push({ isbn: book.isbn, title: book.title, price: book.price, qty: 1 });
       }
-      document.getElementById('barcodeInput').value = '';
+      
+    async function loadBestsellers() {
+      const div = document.getElementById('bestsellersList');
+      try {
+        const data = await api('/api/reports/bestsellers?days=30');
+        if (!data.length) { div.innerHTML = '<p>Nenhuma venda nos últimos 30 dias.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}</td><td>${b.total_qty}</td><td>R$ ${b.total_value.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    async function loadStagnant() {
+      const div = document.getElementById('stagnantList');
+      try {
+        const data = await api('/api/reports/stagnant?days=60');
+        if (!data.length) { div.innerHTML = '<p>Nenhum livro parado.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Estoque</th><th>Preço</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}<br><small>${b.isbn}</small></td><td>${b.stock}</td><td>R$ ${b.price.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    document.getElementById('barcodeInput').value = '';
       saveCart();
       renderCart();
     }
@@ -406,7 +478,36 @@
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 250, height: 150 } },
         (decodedText) => {
-          document.getElementById('barcodeInput').value = decodedText;
+          
+    async function loadBestsellers() {
+      const div = document.getElementById('bestsellersList');
+      try {
+        const data = await api('/api/reports/bestsellers?days=30');
+        if (!data.length) { div.innerHTML = '<p>Nenhuma venda nos últimos 30 dias.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}</td><td>${b.total_qty}</td><td>R$ ${b.total_value.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    async function loadStagnant() {
+      const div = document.getElementById('stagnantList');
+      try {
+        const data = await api('/api/reports/stagnant?days=60');
+        if (!data.length) { div.innerHTML = '<p>Nenhum livro parado.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Estoque</th><th>Preço</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}<br><small>${b.isbn}</small></td><td>${b.stock}</td><td>R$ ${b.price.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    document.getElementById('barcodeInput').value = decodedText;
           stopScanner();
           addByBarcode();
         },
@@ -568,6 +669,35 @@
           alertDiv.innerHTML = '';
         }
       } catch {}
+    }
+
+    
+    async function loadBestsellers() {
+      const div = document.getElementById('bestsellersList');
+      try {
+        const data = await api('/api/reports/bestsellers?days=30');
+        if (!data.length) { div.innerHTML = '<p>Nenhuma venda nos últimos 30 dias.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Qtd</th><th>Valor</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}</td><td>${b.total_qty}</td><td>R$ ${b.total_value.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
+    }
+
+    async function loadStagnant() {
+      const div = document.getElementById('stagnantList');
+      try {
+        const data = await api('/api/reports/stagnant?days=60');
+        if (!data.length) { div.innerHTML = '<p>Nenhum livro parado.</p>'; return; }
+        let html = '<table><thead><tr><th>Título</th><th>Estoque</th><th>Preço</th></tr></thead><tbody>';
+        data.forEach(b => {
+          html += `<tr><td>${b.title}<br><small>${b.isbn}</small></td><td>${b.stock}</td><td>R$ ${b.price.toFixed(2)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        div.innerHTML = html;
+      } catch (e) { div.innerHTML = '<p class="error">' + e.message + '</p>'; }
     }
 
     document.getElementById('barcodeInput')?.addEventListener('keypress', e => {

@@ -1,0 +1,16 @@
+name: Keep Alive
+
+on:
+  schedule:
+    # Roda a cada 10 minutos
+    - cron: '*/10 * * * *'
+  workflow_dispatch:  # Permite rodar manualmente também
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render
+        run: |
+          curl -s -o /dev/null -w "Status: %{http_code}\n" https://sistema-livros-1sn4.onrender.com/ || true
+          curl -s -o /dev/null -w "Login endpoint: %{http_code}\n" https://sistema-livros-1sn4.onrender.com/api/login || true

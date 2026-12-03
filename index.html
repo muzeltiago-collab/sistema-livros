@@ -160,9 +160,18 @@
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
       const btn = document.querySelector('#loginScreen button');
-      const originalText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Entrando...';
+      const originalText = btn ? btn.textContent : 'Entrar';
+      if (btn) { btn.disabled = true; btn.textContent = 'Entrando...'; }
+      let status = document.getElementById('loginStatus');
+      if (!status) {
+        status = document.createElement('div');
+        status.id = 'loginStatus';
+        status.style.marginTop = '10px';
+        status.style.fontSize = '0.9rem';
+        document.querySelector('.login-box').appendChild(status);
+      }
+      status.textContent = 'Conectando...';
+      status.style.color = '#666';
       try {
         const data = await api('/api/login', {
           method: 'POST',
@@ -178,10 +187,11 @@
         renderStock();
         renderReport();
       } catch (e) {
+        status.textContent = 'Erro: ' + (e.message || 'Falha no login');
+        status.style.color = '#d93025';
         alert(e.message || 'Usuário ou senha inválidos');
       } finally {
-        btn.disabled = false;
-        btn.textContent = originalText;
+        if (btn) { btn.disabled = false; btn.textContent = originalText; }
       }
     }
 

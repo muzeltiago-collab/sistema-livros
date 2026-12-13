@@ -23,10 +23,7 @@ def get_db():
     conn = psycopg2.connect(database_url, cursor_factory=RealDictCursor)
     return conn
 
-def try:
-    init_db()
-except Exception as e:
-    print(f'Aviso: falha ao inicializar banco: {e}'):
+def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (

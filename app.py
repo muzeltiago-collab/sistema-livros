@@ -112,9 +112,17 @@ def login():
     user = conn.execute("SELECT * FROM users WHERE username=%s", (username,)).fetchone()
     conn.close()
     if user and bcrypt.checkpw(password.encode(), user['password'].encode()):
-        request.current_user = user['username']
-        session['role'] = user['role']
-        return jsonify({'success': True, 'user': user['username'], 'role': user['role']})
+        token = jwt.encode({
+            'user': user['username'],
+            'role': user['role'],
+            'exp': datetime.utcnow() + timedelta(hours=12)
+        }, app.config['SECRET_KEY'], algorithm='HS256')
+        return jsonify({
+            'success': True,
+            'token': token,
+            'user': user['username'],
+            'role': user['role']
+        })
     return jsonify({'error': 'Usuário ou senha inválidos'}), 401
 
 @app.route('/api/logout', methods=['POST'])

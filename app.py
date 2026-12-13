@@ -23,7 +23,10 @@ def get_db():
     conn = psycopg2.connect(database_url, cursor_factory=RealDictCursor)
     return conn
 
-def init_db():
+def try:
+    init_db()
+except Exception as e:
+    print(f'Aviso: falha ao inicializar banco: {e}'):
     conn = get_db()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
@@ -68,7 +71,10 @@ def init_db():
     conn.commit()
     conn.close()
 
-init_db()
+try:
+    init_db()
+except Exception as e:
+    print(f'Aviso: falha ao inicializar banco: {e}')
 
 def login_required(f):
     @wraps(f)
@@ -98,6 +104,11 @@ def admin_required(f):
             return jsonify({'error': 'Acesso restrito'}), 403
         return f(*args, **kwargs)
     return decorated
+
+
+@app.route('/health')
+def health():
+    return jsonify({'status': 'ok'})
 
 @app.route('/')
 def index():
